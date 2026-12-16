@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buildDemoCoverLetter, heuristicAnalysis, tokenize } from "./heuristic";
+import { buildDemoCoverLetter, heuristicAnalysis, normalizeText, tokenize } from "./heuristic";
+
+describe("normalizeText", () => {
+  it("remove diacríticos e converte para minúsculas", () => {
+    expect(normalizeText("Experiência em Microsserviços e Automação")).toBe(
+      "experiencia em microsservicos e automacao",
+    );
+  });
+});
 
 describe("tokenize", () => {
   it("normaliza para minúsculas e preserva tecnologias como c++, node.js e c#", () => {
@@ -9,9 +17,25 @@ describe("tokenize", () => {
     expect(tokens).toContain("c++");
     expect(tokens).toContain("c#");
   });
+
+  it("aceita tokens curtos da allowlist (go, r, ux, ui, ai, ml, qa, ci, cd)", () => {
+    const tokens = tokenize("Atuação com Go, R, UX, UI, AI, ML, QA, CI e CD; além de de/em.");
+    expect(tokens).toEqual(expect.arrayContaining(["go", "r", "ux", "ui", "ai", "ml", "qa", "ci", "cd"]));
+    expect(tokens).not.toContain("de");
+    expect(tokens).not.toContain("em");
+  });
 });
 
 describe("heuristicAnalysis", () => {
+  it("compara termos ignorando acentuação entre currículo e vaga", () => {
+    const job = "microsservicos automacao observabilidade";
+    const resume = "Experiência com Microsserviços, Automação e Observabilidade.";
+
+    const result = heuristicAnalysis(resume, job);
+    expect(result.score).toBe(100);
+    expect(result.missingKeywords).toEqual([]);
+  });
+
   it("calcula compatibilidade parcial e limita missingKeywords a 10 itens", () => {
     const job =
       "typescript react nextjs prisma postgresql docker kubernetes aws redis graphql kafka elasticsearch terraform";

@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { getUsage } from "@/lib/usage";
+import { createAnalysisWithinQuota, getUsage, QuotaExceededError } from "@/lib/usage";
 import { analyzeResume, AIServiceError } from "@/lib/ai";
 import { analyzeSchema, firstZodError } from "@/lib/validators";
 
@@ -26,22 +25,17 @@ export async function POST(req: Request) {
 
   try {
     const result = await analyzeResume(resumeText, jobTitle, jobDescription);
-    const analysis = await prisma.analysis.create({
-      data: {
-        userId: user.id,
-        jobTitle,
-        resumeText,
-        jobDescription,
-        score: result.score,
-        summary: result.summary,
-        strengths: JSON.stringify(result.strengths),
-        weaknesses: JSON.stringify(result.weaknesses),
-        missingKeywords: JSON.stringify(result.missingKeywords),
-        suggestions: JSON.stringify(result.suggestions),
-      },
+    const analysis = await createAnalysisWithinQuota(user, {
+      jobTitle,
+      resumeText,
+      jobDescription,
+      result,
     });
     return NextResponse.json({ id: analysis.id }, { status: 201 });
   } catch (err) {
+    if (err instanceof QuotaExceededError) {
+      return NextResponse.json({ error: err.message }, { status: 403 });
+    }
     if (err instanceof AIServiceError) {
       return NextResponse.json({ error: err.message }, { status: 502 });
     }

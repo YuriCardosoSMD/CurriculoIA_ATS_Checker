@@ -1,20 +1,33 @@
 import type { AnalysisResult } from "./validators";
 
+const SHORT_TECH_ALLOWLIST = new Set(["go", "r", "ux", "ui", "ai", "ml", "qa", "c#", "ci", "cd"]);
+
 const STOPWORDS = new Set(
-  "para como com sem uma umas uns que dos das nos nas pelo pela pelos pelas sobre entre será sera ser são sao está esta você voce nossa nosso nossos nossas seus suas sua seu mais muito também tambem experiência experiencia conhecimento conhecimentos vaga empresa time equipe trabalho trabalhar desejável desejavel requisitos atividades responsabilidades anos the and with for you our will have".split(
+  "para como com sem uma umas uns que dos das nos nas pelo pela pelos pelas sobre entre sera ser sao esta voce nossa nosso nossos nossas seus suas sua seu mais muito tambem experiencia conhecimento conhecimentos vaga empresa time equipe trabalho trabalhar desejavel requisitos atividades responsabilidades anos the and with for you our will have".split(
     " ",
   ),
 );
 
+export function normalizeText(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
 export function tokenize(text: string): string[] {
-  return (text.toLowerCase().match(/[a-zà-ú0-9#+.]{3,}/gi) ?? []).map((w) => w.replace(/\.$/, ""));
+  const normalized = normalizeText(text);
+  const matches = normalized.match(/[a-z0-9#+.]+/g) ?? [];
+  return matches
+    .map((w) => w.replace(/^\.+|\.+$/g, ""))
+    .filter((w) => w.length >= 3 || SHORT_TECH_ALLOWLIST.has(w));
 }
 
 export function heuristicAnalysis(resumeText: string, jobDescription: string): AnalysisResult {
   const resumeWords = new Set(tokenize(resumeText));
   const freq = new Map<string, number>();
   for (const word of tokenize(jobDescription)) {
-    if (STOPWORDS.has(word) || word.length < 3) continue;
+    if (STOPWORDS.has(word)) continue;
     freq.set(word, (freq.get(word) ?? 0) + 1);
   }
 

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { generateCoverLetter, AIServiceError } from "@/lib/ai";
+import { MAX_COVER_LETTERS_PER_ANALYSIS } from "@/lib/plans";
 import { coverLetterSchema, firstZodError } from "@/lib/validators";
 
 export async function POST(req: Request) {
@@ -25,6 +26,16 @@ export async function POST(req: Request) {
     where: { id: parsed.data.analysisId, userId: user.id },
   });
   if (!analysis) return NextResponse.json({ error: "Análise não encontrada" }, { status: 404 });
+
+  const existingCount = await prisma.coverLetter.count({
+    where: { analysisId: analysis.id, userId: user.id },
+  });
+  if (existingCount >= MAX_COVER_LETTERS_PER_ANALYSIS) {
+    return NextResponse.json(
+      { error: `Limite de ${MAX_COVER_LETTERS_PER_ANALYSIS} cartas de apresentação por análise atingido.` },
+      { status: 429 },
+    );
+  }
 
   try {
     const content = await generateCoverLetter({
