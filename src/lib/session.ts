@@ -6,10 +6,13 @@ export const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 dias
 
 function getSecret(): Uint8Array {
   const secret = process.env.JWT_SECRET;
-  if (!secret && process.env.NODE_ENV === "production") {
-    throw new Error("JWT_SECRET não configurado");
+  if (process.env.NODE_ENV === "production") {
+    if (!secret || secret.length < 32) {
+      throw new Error("JWT_SECRET não configurado ou curto demais (mínimo 32 caracteres)");
+    }
+    return new TextEncoder().encode(secret);
   }
-  return new TextEncoder().encode(secret ?? "dev-secret-nao-use-em-producao");
+  return new TextEncoder().encode(secret || "dev-secret-nao-use-em-producao");
 }
 
 export async function signSessionToken(userId: string): Promise<string> {

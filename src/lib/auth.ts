@@ -1,8 +1,9 @@
 import { cookies } from "next/headers";
 import { prisma } from "./db";
+import type { Plan } from "./plans";
 import { SESSION_COOKIE, SESSION_MAX_AGE, signSessionToken, verifySessionToken } from "./session";
 
-export type Plan = "FREE" | "PRO";
+export type { Plan };
 
 export interface CurrentUser {
   id: string;

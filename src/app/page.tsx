@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FREE_MONTHLY_LIMIT } from "@/lib/usage";
+import { FREE_MONTHLY_LIMIT } from "@/lib/plans";
 
 const features = [
   { title: "Score de compatibilidade", text: "Nota de 0 a 100 comparando seu currículo com a vaga." },

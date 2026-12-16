@@ -11,13 +11,21 @@ export async function POST(req: Request) {
   }
   const { email, password } = parsed.data;
 
-  const user = await prisma.user.findUnique({ where: { email } });
-  const valid = user ? await bcrypt.compare(password, user.passwordHash) : false;
-  if (!user || !valid) {
-    // Mensagem genérica: não revela se o e-mail existe
-    return NextResponse.json({ error: "E-mail ou senha incorretos" }, { status: 401 });
-  }
+  try {
+    const user = await prisma.user.findUnique({ where: { email } });
+    const valid = user ? await bcrypt.compare(password, user.passwordHash) : false;
+    if (!user || !valid) {
+      // Mensagem genérica: não revela se o e-mail existe
+      return NextResponse.json({ error: "E-mail ou senha incorretos" }, { status: 401 });
+    }
 
-  await createSession(user.id);
-  return NextResponse.json({ ok: true });
+    await createSession(user.id);
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error("Erro ao autenticar:", err);
+    return NextResponse.json(
+      { error: "Erro interno ao autenticar. Tente novamente." },
+      { status: 500 },
+    );
+  }
 }

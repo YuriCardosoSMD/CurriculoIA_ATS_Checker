@@ -1,7 +1,8 @@
 import { prisma } from "./db";
 import type { CurrentUser } from "./auth";
+import { FREE_MONTHLY_LIMIT } from "./plans";
 
-export const FREE_MONTHLY_LIMIT = 3;
+export { FREE_MONTHLY_LIMIT };
 
 export interface UsageInfo {
   used: number;
@@ -10,9 +11,8 @@ export interface UsageInfo {
   canAnalyze: boolean;
 }
 
-function startOfCurrentMonth(): Date {
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth(), 1);
+export function startOfCurrentMonth(now: Date = new Date()): Date {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 }
 
 export async function getUsage(user: CurrentUser): Promise<UsageInfo> {

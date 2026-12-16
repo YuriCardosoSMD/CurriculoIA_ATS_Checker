@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { getUsage } from "@/lib/usage";
-import { analyzeResume } from "@/lib/ai";
+import { analyzeResume, AIServiceError } from "@/lib/ai";
 import { analyzeSchema, firstZodError } from "@/lib/validators";
 
 export async function POST(req: Request) {
@@ -42,7 +42,13 @@ export async function POST(req: Request) {
     });
     return NextResponse.json({ id: analysis.id }, { status: 201 });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Erro inesperado";
-    return NextResponse.json({ error: message }, { status: 502 });
+    if (err instanceof AIServiceError) {
+      return NextResponse.json({ error: err.message }, { status: 502 });
+    }
+    console.error("Erro ao processar análise:", err);
+    return NextResponse.json(
+      { error: "Erro interno ao salvar a análise. Tente novamente." },
+      { status: 500 },
+    );
   }
 }

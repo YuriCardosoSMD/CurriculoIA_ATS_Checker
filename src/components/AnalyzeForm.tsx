@@ -42,13 +42,15 @@ export default function AnalyzeForm({ disabled }: { disabled: boolean }) {
           onChange={(e) => setJobTitle(e.target.value)}
           placeholder="Ex.: Desenvolvedor Full Stack Júnior"
           className="input"
+          minLength={2}
+          maxLength={120}
           required
         />
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         <div>
           <label htmlFor="resume" className="label">
-            Seu currículo <span className="text-slate-400">({resumeText.length}/15000)</span>
+            Seu currículo <span className="text-slate-400">(mín. 200 · {resumeText.length}/15000)</span>
           </label>
           <textarea
             id="resume"
@@ -56,13 +58,14 @@ export default function AnalyzeForm({ disabled }: { disabled: boolean }) {
             onChange={(e) => setResumeText(e.target.value)}
             placeholder="Cole aqui o texto do seu currículo..."
             className="input h-64 resize-y"
+            minLength={200}
             maxLength={15000}
             required
           />
         </div>
         <div>
           <label htmlFor="job" className="label">
-            Descrição da vaga <span className="text-slate-400">({jobDescription.length}/8000)</span>
+            Descrição da vaga <span className="text-slate-400">(mín. 50 · {jobDescription.length}/8000)</span>
           </label>
           <textarea
             id="job"
@@ -70,6 +73,7 @@ export default function AnalyzeForm({ disabled }: { disabled: boolean }) {
             onChange={(e) => setJobDescription(e.target.value)}
             placeholder="Cole aqui a descrição completa da vaga..."
             className="input h-64 resize-y"
+            minLength={50}
             maxLength={8000}
             required
           />

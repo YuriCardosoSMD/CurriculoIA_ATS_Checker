@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { generateCoverLetter } from "@/lib/ai";
+import { generateCoverLetter, AIServiceError } from "@/lib/ai";
 import { coverLetterSchema, firstZodError } from "@/lib/validators";
 
 export async function POST(req: Request) {
@@ -38,7 +38,13 @@ export async function POST(req: Request) {
     });
     return NextResponse.json({ content: letter.content }, { status: 201 });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Erro inesperado";
-    return NextResponse.json({ error: message }, { status: 502 });
+    if (err instanceof AIServiceError) {
+      return NextResponse.json({ error: err.message }, { status: 502 });
+    }
+    console.error("Erro ao gerar carta de apresentação:", err);
+    return NextResponse.json(
+      { error: "Erro interno ao gerar carta de apresentação. Tente novamente." },
+      { status: 500 },
+    );
   }
 }
